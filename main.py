@@ -6,13 +6,19 @@ import math
 
 # SETUP BEGIN ==============================================================================
 
+# Starts at 0 degrees
+# FPS is 10 (Better cam), 
+# RPS is 25 deg/s
+# Rotation per frame is 2.5 deg
+
+
 # Input
-dataFilePath = "exampleData/data.tiff"
+# dataFilePath = "exampleData/data.tiff"
+dataFilePaths = ["data/data2.tif", "data/data2.tif", "data/data2.tif"] # TODO ADD MULTIPLE DATA PATHS
 frameTime = 1/60 # Frame duration in seconds
 rotationStartTime = 1 # Global time in seconds where the polarizer rotation begins
-rotationEndTime = 5 # Global time in seconds where the polarizer rotation ends
+rotationVelocity = 15 # Degrees per second
 rotationRange = 2 * math.pi # Total range rotated over
-
 
 # Other
 colorMap = "viridis" # gray also works
@@ -32,20 +38,41 @@ def error(msg):
     if logLevel >= 1:
         print(f'[ERROR] {msg}')
 
-image_data = tf.imread(dataFilePath)
-log(f'Image Shape: {image_data.shape}')
 
-log("Slicing image into frames")
-
+# IMAGE PROCESSING
 images = []
-for frame in range(image_data.shape[2]):
-    images.append(image_data[:, :, frame])
 
-log(f'{len(images)} frames')
+for path in dataFilePaths:
+    image_data = tf.imread(path)
 
+    log(f'Image Shape: {image_data.shape}')
+    log(f"Slicing image into {image_data.shape[0]} frames")
 
+    for frame in range(image_data.shape[0]):
+        images.append(image_data[frame, :, :])
 
+    log(f'{len(images)} total frames')
 
+log("Image Processing Complete")
+
+# def findFrequency(pixelDataArray):
+    # return
+
+# Select pixel
+# Do IQ Demodulation to find peak frequency of rotation
+# For each Pixel:
+# IQ Demodulation to find amplitude and phase
+# Create secondary image with brightness for amplitude
+# Corrolate phase offset to direction of birefringence
+# Add small line to each pixel
 
 plt.imshow(images[1], cmap=colorMap)
+plt.show()
+
+data = []
+for image in images:
+    data.append(image[600][355])
+
+
+plt.plot(range(len(data)), data)
 plt.show()
